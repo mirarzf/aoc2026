@@ -1,49 +1,53 @@
-def getMirror(nb:int): 
-    dec_length = len(str(nb))
-    return nb * (1 + 10**dec_length)
-
-def hasRepeats(nb:int): 
-    nb_str = str(nb)
-    n_half_str = len(nb_str)//2 
-    for l in range(n_half_str, 0,-1): 
-        if len(nb_str)%l == 0: 
-            pattern_to_repeat = nb_str[:l]
-            repeated_pattern = pattern_to_repeat*(len(nb_str)//l)
-            if repeated_pattern == nb_str: 
-                return True 
-    return False 
-
 def solve(inputfile, puzzlepart): 
     f = open(inputfile, 'r')
     lines = f.readlines()
     f.close()
 
-    line = lines[0].split(',')
+    program = lines[0]
     retval = 0 
 
-    for range_of_ids in line: 
-        ids = range_of_ids.split('-')
-
-        if puzzlepart == 1: 
-            len_lowest_to_mirror = len(ids[0])//2
-            if len_lowest_to_mirror == 0: 
-                to_mirror = 1
-            else: 
-                to_mirror = int(ids[0][:len_lowest_to_mirror]) 
-            mirror = getMirror(to_mirror)
-            while mirror <= int(ids[1]): 
-                if mirror >= int(ids[0]) and mirror <= int(ids[1]): 
-                    retval += mirror
-                to_mirror += 1 
-                mirror = getMirror(to_mirror)   
-        
-        if puzzlepart == 2: 
-            for i in range(int(ids[0]), int(ids[1])+1): 
-                if hasRepeats(i): 
-                    retval += i
-
+    waypoints = {
+        'r': 6, 
+        'o': 1, 
+        'y': 2, 
+        'g': 3, 
+        'b': 4, 
+        'v': 5
+    }
 
     if puzzlepart == 1: 
-        return retval # 12850231731 
+        currwp = waypoints['r']
+        for nextwp in program: 
+            v_nextwp = waypoints[nextwp]
+            if v_nextwp == currwp: 
+                retval += 6 
+            else: 
+                retval += (v_nextwp-currwp)%6 
+            currwp = v_nextwp
+
+    else: # puzzlepart == 2: 
+        compteurs = [0] * 7 
+        compteurs[6] = 1 
+        for e in program: 
+            compteurs[waypoints[e]] += 1 
+
+        # Add all the distances waypoint to same waypoint 
+        for c in compteurs: 
+            if c > 0: 
+                retval += 6*(c-1)
+
+        # Add all the distances between two waypoints check the 0 in counters 
+        none_zeros = [6]
+        for i in range(6,-1,-1): 
+            if compteurs[i] != 0: 
+                none_zeros.append(i)
+        currwp = waypoints['r']
+        for z in none_zeros: 
+            v_nextwp = z
+            retval += (v_nextwp-currwp)%6 
+            currwp = v_nextwp
+
+    if puzzlepart == 1: 
+        return retval # 3228 
     else: 
-        return retval # 24774350364 
+        return retval # 5443
